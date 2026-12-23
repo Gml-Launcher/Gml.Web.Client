@@ -1,7 +1,4 @@
-'use client';
-
 import React from 'react';
-import Image from 'next/image';
 import { CalendarIcon, Loader2Icon, NewspaperIcon } from 'lucide-react';
 
 import { socialNetworkLogos } from './NewsProviderDialog';
@@ -49,7 +46,7 @@ export function NewsListComponent() {
             <div className="flex items-center justify-between mb-1">
               <Badge variant="outline" className="px-2 py-0 h-5 text-xs font-normal">
                 <div className="flex items-center gap-1.5">
-                  <Image
+                  <img
                     src={socialNetworkLogos[item.type]}
                     className="w-3 h-3"
                     alt={`${item.type} logo`}

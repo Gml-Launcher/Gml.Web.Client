@@ -1,8 +1,5 @@
-'use client';
-
 import React, { useState } from 'react';
 import { EyeIcon, LinkIcon, Loader2Icon, PlugIcon, Trash2Icon } from 'lucide-react';
-import Image, { StaticImageData } from 'next/image';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -34,7 +31,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { enumValues } from '@/shared/lib/utils';
 import { NewsListComponent } from '@/widgets/news-provider-dialog/ui/NewsListComponent';
 
-export const socialNetworkLogos: Record<NewsTypeEnum, StaticImageData> = {
+export const socialNetworkLogos: Record<NewsTypeEnum, string> = {
   [NewsTypeEnum.VK]: vkLogo,
   [NewsTypeEnum.UnicoreCMS]: unicoreLogo,
   [NewsTypeEnum.Azuriom]: azuriomLogo,
@@ -133,7 +130,7 @@ export function NewsProviderDialog() {
                                 <Trash2Icon size={16} />
                               </Button>
                               <div className="flex items-center rounded-xl justify-center border min-h-12 min-w-12 h-12 w-12 p-2 bg-muted">
-                                <Image
+                                <img
                                   src={socialNetworkLogos[social.type]}
                                   className="w-full"
                                   alt={`${social.name} logo`}
@@ -200,7 +197,7 @@ export function NewsProviderDialog() {
                                       <SelectItem key={protocol} value={String(value)}>
                                         <div className="flex items-center gap-3">
                                           <div className="flex items-center justify-center w-6 h-6">
-                                            <Image
+                                            <img
                                               src={socialNetworkLogos[value as NewsTypeEnum]}
                                               className="w-5"
                                               alt={`${value} logo`}

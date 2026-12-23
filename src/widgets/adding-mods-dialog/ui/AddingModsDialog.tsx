@@ -1,7 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useMemo, useEffect, useState } from 'react';
 import { DownloadIcon, FileIcon, HeartFilledIcon, PlusIcon } from '@radix-ui/react-icons';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import Image from 'next/image';
 import { useInView } from 'react-intersection-observer';
 import { debounce } from 'lodash';
 
@@ -42,12 +41,14 @@ export function AddingModsDialog({ profile, modDirection, modType, disabled }: P
   const [searchQuery, setSearchQuery] = useState<string>('');
   const { ref, inView } = useInView();
 
-  const handleSearch = useCallback(
-    debounce((query: string) => {
+  const handleSearch = useMemo(
+    () => debounce((query: string) => {
       setSearchQuery(query);
     }, 300),
     [],
   );
+
+  useEffect(() => () => handleSearch.cancel(), [handleSearch]);
 
   const {
     data: searchMods,
@@ -81,9 +82,9 @@ export function AddingModsDialog({ profile, modDirection, modType, disabled }: P
       <DrawerTrigger disabled={disabled} className="flex items-start">
         <Button variant="secondary" className="w-max gap-2" disabled={disabled}>
           {modType === 1 ? (
-            <Image src={modrinth} alt="Modrinth" className="w-4 h-4"/>
+            <img src={modrinth} alt="Modrinth" className="w-4 h-4"/>
           ) : (
-            <Image src={curseforge} alt="Curseforge" className="w-4 h-4"/>
+            <img src={curseforge} alt="Curseforge" className="w-4 h-4"/>
           )}
           Добавить
           <PlusIcon width={16} height={16}/>
@@ -100,12 +101,12 @@ export function AddingModsDialog({ profile, modDirection, modType, disabled }: P
               className="cursor-pointer h-7 text-sm bg-white bg-opacity-10 text-white text-opacity-90 hover:bg-opacity-100 hover:bg-white hover:text-black">
               {modType === 1 ? (
                 <>
-                  <Image src={modrinth} alt="Modrinth" className="w-4 h-4 mr-2"/>
+                  <img src={modrinth} alt="Modrinth" className="w-4 h-4 mr-2"/>
                   Modrinth
                 </>
               ) : (
                 <>
-                  <Image src={curseforge} alt="Curseforge" className="w-4 h-4 mr-2"/>
+                  <img src={curseforge} alt="Curseforge" className="w-4 h-4 mr-2"/>
                   CurseForge
                 </>
               )}

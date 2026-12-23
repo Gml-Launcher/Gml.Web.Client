@@ -12,6 +12,7 @@ export type ApiUserBaseEntity = {
 };
 
 export type UserBaseEntity = {
+  sub?: string;
   name: string;
   email: string;
   role: string;

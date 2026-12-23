@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useEffect } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -62,7 +60,7 @@ export function CreateProfileForm(props: CreateProfileFormProps) {
 
   useEffect(() => {
     form.setValue('loaderVersion', loaderVersion.data?.[0]);
-  }, [loaderVersion.data]);
+  }, [form, loaderVersion.data]);
 
   const onSubmit: SubmitHandler<CreateProfileFormSchemaType> = async (
     data: CreateProfileFormSchemaType,

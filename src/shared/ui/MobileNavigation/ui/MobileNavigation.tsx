@@ -1,15 +1,11 @@
-'use client';
-
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import Image from 'next/image';
+import { Link, useLocation } from 'react-router';
 import { Menu } from 'lucide-react';
 
 import classes from './styles.module.css';
 
 import { config } from '@/core/configs';
 import { cn } from '@/shared/lib/utils';
-import { Sheet, SheetContent, SheetTrigger } from '@/shared/ui/sheet';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui/sheet';
 import { Button } from '@/shared/ui/button';
 import { BackendVersion } from '@/shared/ui/BackendVersion';
 import { TMenuItem } from '@/shared/types';
@@ -20,10 +16,10 @@ interface MobileNavigationParams {
 }
 
 export const MobileNavigation = ({ menu }: MobileNavigationParams) => {
-  const pathname = usePathname();
+  const pathname = useLocation().pathname;
 
   return (
-    <Sheet>
+    <Sheet key={pathname}>
       <SheetTrigger asChild>
         <Button variant="outline" size="icon" className="shrink-0 md:hidden">
           <Menu className="h-5 w-5" />
@@ -31,9 +27,10 @@ export const MobileNavigation = ({ menu }: MobileNavigationParams) => {
         </Button>
       </SheetTrigger>
       <SheetContent side="left" className={classes.sheet}>
+        <SheetTitle className="sr-only">Навигация</SheetTitle>
         <nav className={classes.sheet__navigation}>
-          <Link href="/" className={classes.sheet__logo}>
-            <Image src={logo} alt="Gml Frontend" />
+          <Link to="/" className={classes.sheet__logo}>
+            <img src={logo} alt="Gml Frontend" />
             <span className="flex min-w-0 flex-col">
               {config.name}
               <BackendVersion className={classes.version} />
@@ -42,7 +39,7 @@ export const MobileNavigation = ({ menu }: MobileNavigationParams) => {
           {menu.map(({ icon, path, text }) => (
             <Link
               key={path}
-              href={path}
+              to={path}
               className={cn(
                 classes.sheet__link,
                 pathname === path && `${classes['sheet__link-active']} dark:bg-muted`,

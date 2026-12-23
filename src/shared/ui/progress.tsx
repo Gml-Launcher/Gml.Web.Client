@@ -1,5 +1,3 @@
-'use client';
-
 import { ComponentPropsWithoutRef, ElementRef, forwardRef } from 'react';
 import * as ProgressPrimitive from '@radix-ui/react-progress';
 

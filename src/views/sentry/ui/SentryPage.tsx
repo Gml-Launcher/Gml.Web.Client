@@ -1,5 +1,3 @@
-'use client';
-
 import { useSentryStats, useSentrySummary } from '@/shared/hooks';
 import { DASHBOARD_PAGES } from '@/shared/routes';
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs';

@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { useTheme } from 'next-themes';
 import { Edit2Icon } from 'lucide-react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -179,7 +178,7 @@ export const ProfileCard = ({ profile }: ProfileCardParams) => {
                       {form.watch('icon') && form.watch('icon')[0] ? (
                         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3 sm:gap-4 bg-background/50 p-3 rounded-lg border border-border/50 shadow-sm">
                           <div className="relative group">
-                            <Image
+                            <img
                               alt="Preview Icon"
                               src={URL.createObjectURL(form.watch('icon')[0])}
                               width={64}
@@ -203,7 +202,7 @@ export const ProfileCard = ({ profile }: ProfileCardParams) => {
                       ) : profile.iconBase64 && !deleteIcon ? (
                         <div className="flex flex-col items-center sm:items-start gap-3 bg-background/50 p-3 rounded-lg border border-border/50 shadow-sm">
                           <div className="relative group">
-                            <Image
+                            <img
                               className="rounded-md object-cover shadow-md transition-transform duration-200 group-hover:scale-105"
                               src={`data:image/png;base64,${profile.iconBase64}`}
                               alt={profile.profileName || 'Profile Icon'}
@@ -254,12 +253,10 @@ export const ProfileCard = ({ profile }: ProfileCardParams) => {
                       {form.watch('background') && form.watch('background')[0] ? (
                         <div className="bg-background/50 p-3 rounded-lg border border-border/50 shadow-sm space-y-3">
                           <div className="relative group w-full overflow-hidden rounded-md shadow-md h-[120px]">
-                            <Image
+                            <img
                               alt="Background Preview"
                               src={URL.createObjectURL(form.watch('background')[0])}
-                              layout="fill"
-                              objectFit="cover"
-                              className="transition-transform duration-300 group-hover:scale-105"
+                              className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                             />
                             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-200"></div>
                           </div>
@@ -282,7 +279,6 @@ export const ProfileCard = ({ profile }: ProfileCardParams) => {
                         !deleteBackground ? (
                         <div className="bg-background/50 p-3 rounded-lg border border-border/50 shadow-sm space-y-3">
                           <div className="relative group w-full overflow-hidden rounded-md shadow-md h-[120px]">
-                            {/* Use a div with background-image instead of next/image to avoid Invalid src prop error */}
                             <div
                               className="w-full h-full bg-cover bg-center transition-transform duration-300 group-hover:scale-105"
                               style={{
@@ -327,7 +323,7 @@ export const ProfileCard = ({ profile }: ProfileCardParams) => {
       <div className={classes['profile-card__info']}>
         <div className={classes['profile-card__info-icon-wrapper']}>
           {profile.iconBase64 && !deleteIcon ? (
-            <Image
+            <img
               className="min-w-12 min-h-12 h-12 w-12"
               src={`data:image/png;base64,${profile.iconBase64}`}
               alt={profile.profileName || 'Profile Icon'}

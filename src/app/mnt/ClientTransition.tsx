@@ -1,19 +1,12 @@
-'use client';
-
-import { ReactNode, useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { ReactNode } from 'react';
+import { useLocation } from 'react-router';
 
 export function ClientTransition({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
-  const [key, setKey] = useState(pathname);
-
-  useEffect(() => {
-    setKey(pathname);
-  }, [pathname]);
+  const pathname = useLocation().pathname;
 
   return (
     <div className="relative overflow-hidden">
-      <div key={key} className="page-transition">
+      <div key={pathname} className="page-transition">
         {children}
       </div>
     </div>

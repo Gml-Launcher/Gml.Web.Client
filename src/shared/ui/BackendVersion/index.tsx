@@ -1,5 +1,3 @@
-'use client';
-
 import { useBackendVersion } from '@/shared/hooks/useBackendVersion';
 import { cn } from '@/shared/lib/utils';
 

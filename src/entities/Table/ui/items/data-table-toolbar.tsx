@@ -1,5 +1,3 @@
-'use client';
-
 import { RowSelectionState } from '@tanstack/react-table';
 import { MixerHorizontalIcon } from '@radix-ui/react-icons';
 

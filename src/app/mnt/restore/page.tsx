@@ -1,8 +1,5 @@
-'use client';
-
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
 import { config } from '@/core/configs';
@@ -22,7 +19,7 @@ import { Progress } from '@/shared/ui/progress';
 import logo from '@/assets/logos/logo.svg';
 
 export default function MntRestorePage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [keys, setKeys] = useState<string[]>([]);
   const [loadingKeys, setLoadingKeys] = useState<boolean>(false);
   const [selectedKey, setSelectedKey] = useState<string>('');
@@ -89,7 +86,7 @@ export default function MntRestorePage() {
       setProgress(100);
       toast.success('Процесс восстановления запущен, завершите установку');
       // Redirect to setup page after success
-      setTimeout(() => router.push('/mnt/setup'), 500);
+      setTimeout(() => navigate('/mnt/setup'), 500);
     } catch (error: any) {
       isAxiosError({ toast, error, customDescription: 'Не удалось запустить восстановление' });
     } finally {
@@ -105,7 +102,7 @@ export default function MntRestorePage() {
 
   return (
     <div className="min-h-screen p-4 sm:p-10 flex flex-col items-center justify-center gap-6">
-      <Image src={logo} alt="Gml Frontend" className="w-12 sm:w-16" />
+      <img src={logo} alt="Gml Frontend" className="w-12 sm:w-16" />
       <h1 className="text-3xl font-bold tracking-tight">{config.name} Восстановление</h1>
 
       <div className="grid gap-6 w-full max-w-2xl">
@@ -155,7 +152,7 @@ export default function MntRestorePage() {
             )}
           </CardContent>
           <CardFooter className="justify-between">
-            <Button variant="secondary" onClick={() => router.push('/mnt')} disabled={restoring}>
+            <Button variant="secondary" onClick={() => navigate('/mnt')} disabled={restoring}>
               Назад
             </Button>
             <div className="flex gap-2">

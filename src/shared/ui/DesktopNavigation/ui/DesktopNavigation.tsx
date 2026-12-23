@@ -1,7 +1,4 @@
-'use client';
-
-import { usePathname } from 'next/navigation';
-import Link from 'next/link';
+import { Link, useLocation } from 'react-router';
 
 import classes from './styles.module.css';
 
@@ -13,7 +10,7 @@ interface DesktopNavigationParams {
 }
 
 export const DesktopNavigation = ({ menu }: DesktopNavigationParams) => {
-  const pathname = usePathname();
+  const pathname = useLocation().pathname;
 
   return (
     <div className={classes.nav__wrapper}>
@@ -21,7 +18,7 @@ export const DesktopNavigation = ({ menu }: DesktopNavigationParams) => {
         {menu.map(({ icon, path, text }) => (
           <Link
             key={path}
-            href={path}
+            to={path}
             className={cn(
               `${classes.nav__link} dark:hover:bg-muted`,
               pathname === path && `${classes['nav__link-active']} dark:bg-muted`,

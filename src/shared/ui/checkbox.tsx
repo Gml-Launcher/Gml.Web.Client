@@ -1,5 +1,3 @@
-'use client';
-
 import { ComponentPropsWithoutRef, ElementRef, forwardRef } from 'react';
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
 import { Check } from 'lucide-react';

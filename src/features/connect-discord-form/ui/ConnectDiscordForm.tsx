@@ -1,5 +1,4 @@
 import React from 'react';
-import Image from 'next/image';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { InfoIcon, LinkIcon, ImageIcon, TextIcon } from 'lucide-react';
@@ -259,7 +258,7 @@ export function ConnectDiscordForm({ className, onOpenChange, ...props }: SignIn
             </CardHeader>
             <CardContent>
               <div className="flex flex-col items-center">
-                <Image 
+                <img
                   src={discordHint} 
                   alt="discord-hint" 
                   className="rounded-md border shadow-sm"

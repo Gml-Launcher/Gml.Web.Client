@@ -1,4 +1,4 @@
-import { useRouter } from 'next/navigation';
+import { useNavigate } from 'react-router';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
@@ -8,7 +8,7 @@ import { authService, getStorageAccessToken } from '@/shared/services';
 import { isAxiosError } from '@/shared/lib/isAxiosError/isAxiosError';
 
 export const useRegistration = () => {
-  const route = useRouter();
+  const navigate = useNavigate();
 
   return useMutation({
     mutationKey: ['signup'],
@@ -25,7 +25,7 @@ export const useRegistration = () => {
         }
       };
       await waitForCookie();
-      route.replace(DASHBOARD_PAGES.PROFILES);
+      navigate(DASHBOARD_PAGES.PROFILES, { replace: true });
     },
     onError: (error) => {
       isAxiosError({
@@ -38,7 +38,7 @@ export const useRegistration = () => {
 };
 
 export const useLogin = () => {
-  const route = useRouter();
+  const navigate = useNavigate();
 
   return useMutation({
     mutationKey: ['signin'],
@@ -55,7 +55,7 @@ export const useLogin = () => {
         }
       };
       await waitForCookie();
-      route.replace(DASHBOARD_PAGES.PROFILES);
+      navigate(DASHBOARD_PAGES.PROFILES, { replace: true });
     },
     onError: (error) => {
       isAxiosError({

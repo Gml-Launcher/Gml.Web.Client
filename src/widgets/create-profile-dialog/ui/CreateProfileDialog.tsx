@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 
 import { CreateProfileForm } from '@/features/create-profile-form';

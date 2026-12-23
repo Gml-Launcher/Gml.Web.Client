@@ -1,5 +1,3 @@
-'use client';
-
 import { ComponentPropsWithoutRef, ElementRef, forwardRef } from 'react';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
 

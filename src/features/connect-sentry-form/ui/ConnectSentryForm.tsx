@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useMemo } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -31,8 +29,8 @@ export function ConnectSentryForm({ className, onOpenChange, ...props }: SignInF
     resolver: zodResolver(integrationSchema),
   });
 
+  const url = form.watch('url') || data?.url || '';
   const protocolInfo = useMemo(() => {
-    const url = form.watch('url') || data?.url || '';
     if (!url) return null;
 
     try {
@@ -51,7 +49,7 @@ export function ConnectSentryForm({ className, onOpenChange, ...props }: SignInF
     } catch (e) {
       return null;
     }
-  }, [form.watch('url'), data?.url]);
+  }, [url]);
 
   const onSubmit: SubmitHandler<SentryFormSchemaType> = async (data: SentryFormSchemaType) => {
     await mutateAsync(data).then(() => {

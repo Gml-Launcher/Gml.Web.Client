@@ -1,7 +1,4 @@
-'use client';
-
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useNavigate } from 'react-router';
 
 import { config } from '@/core/configs';
 import {
@@ -21,13 +18,13 @@ import logo from '@/assets/logos/logo.svg';
 }
 
 export default function MntPage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   return (
     <div
       id="pageContent"
       className="min-h-screen p-4 sm:p-10 flex flex-col items-center justify-center gap-6"
     >
-      <Image src={logo} alt="Gml Frontend" className="w-12 sm:w-16" />
+      <img src={logo} alt="Gml Frontend" className="w-12 sm:w-16" />
       <h1 className="text-3xl font-bold tracking-tight">{config.name} Первый запуск</h1>
 
       <noscript>
@@ -84,11 +81,11 @@ export default function MntPage() {
               <Button
                 id="restoreButton"
                 variant="secondary"
-                onClick={() => router.push('/mnt/restore')}
+                onClick={() => navigate('/mnt/restore')}
               >
                 Восстановить из резервной копии
               </Button>
-              <Button id="proceedButton" onClick={() => router.push('/mnt/setup')}>
+              <Button id="proceedButton" onClick={() => navigate('/mnt/setup')}>
                 Продолжить
               </Button>
             </div>

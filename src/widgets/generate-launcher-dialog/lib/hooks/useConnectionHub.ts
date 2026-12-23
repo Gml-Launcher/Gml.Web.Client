@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useState } from 'react';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import { toast } from 'sonner';
@@ -33,6 +31,7 @@ export const useConnectionHub = () => {
   useEffect(() => {
     if (!accessToken) return;
 
+    let activeConnection: HubConnection | undefined;
     const onConnectedHub = async () => {
       try {
         const connection = new HubConnectionBuilder()
@@ -41,6 +40,7 @@ export const useConnectionHub = () => {
           })
           .withAutomaticReconnect()
           .build();
+        activeConnection = connection;
         setConnectionHub(connection);
 
         await connection.start();
@@ -72,11 +72,11 @@ export const useConnectionHub = () => {
     });
 
     return () => {
-      connectionHub?.stop().then(() => {
+      activeConnection?.stop().then(() => {
         console.log('Success stopping connectionHub');
       });
     };
-  }, []);
+  }, [accessToken]);
 
   return {
     connectionHub,

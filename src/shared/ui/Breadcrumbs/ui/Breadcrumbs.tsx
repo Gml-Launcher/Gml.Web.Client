@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { Fragment } from 'react';
 
 import {
@@ -29,7 +30,9 @@ export const Breadcrumbs = (props: BreadcrumbsProps) => {
           breadcrumbs.map(({ value, path }) => (
             <Fragment key={value}>
               <BreadcrumbItem>
-                <BreadcrumbLink href={path}>{value}</BreadcrumbLink>
+                <BreadcrumbLink asChild>
+                  <Link to={path}>{value}</Link>
+                </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
             </Fragment>

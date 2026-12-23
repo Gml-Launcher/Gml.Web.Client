@@ -1,5 +1,3 @@
-'use client';
-
 import { createColumnHelper } from '@tanstack/table-core';
 import { ColumnDef } from '@tanstack/react-table';
 import { FileX2Icon } from 'lucide-react';

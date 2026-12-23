@@ -1,8 +1,4 @@
-'use client';
-
 import React, { useState } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
 import { MoveUpRight } from 'lucide-react';
 import { clsx } from 'clsx';
 
@@ -54,7 +50,7 @@ export function SocialNetworkComponent({
       >
         <CardHeader className="flex flex-row items-center relative gap-5">
           <div className="flex items-center rounded-xl justify-center border min-h-12 min-w-12 h-12 w-12 p-3">
-            <Image src={social.logo} className="w-full" alt={`${social.name} logo`} />
+            <img src={social.logo} className="w-full" alt={`${social.name} logo`} />
           </div>
           <div className="flex flex-col gap-2">
             <CardTitle>{social.name}</CardTitle>
@@ -82,14 +78,14 @@ export function SocialNetworkComponent({
                 <div className="flex justify-center mt-2">
                   {social.tokenGenerateUrl && (
                     <div className="flex duration-300 items-center text-muted-foreground hover:text-white">
-                      <Link
+                      <a
                         href={social.tokenGenerateUrl}
                         target="_blank"
                         className="underline text-sm flex items-end"
                       >
                         Получить токен
                         <MoveUpRight size={16} className="ml-1" />
-                      </Link>
+                      </a>
                     </div>
                   )}
                 </div>

@@ -1,5 +1,4 @@
 import { Lightbulb } from 'lucide-react';
-import Link from 'next/link';
 
 import { GenerateLauncherDialog } from '@/widgets/generate-launcher-dialog';
 import { ChooseAuthenticationMethodDialog } from '@/widgets/choose-authentication-method-dialog';
@@ -84,12 +83,12 @@ export const IntegrationsPage = () => {
               title="Предложите свою идею"
               description="Ваше предложение может стать частью будущих обновлений"
               dialog={
-                <Link target="_blank" href={HREF_YOUTRACK}>
+                <a target="_blank" href={HREF_YOUTRACK}>
                   <Button size="sm" variant="outline" className="w-fit">
                     <Lightbulb className="mr-2" size={16}/>
                     Предложить идею
                   </Button>
-                </Link>
+                </a>
               }
             />
           </div>

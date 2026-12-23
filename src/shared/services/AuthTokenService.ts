@@ -1,3 +1,4 @@
+import { base64UrlDecode, isTokenExpired } from '@/shared/lib/utils';
 import Cookies from 'js-cookie';
 
 import { ApiUserBaseEntity, UserBaseEntity } from '@/shared/api/contracts';
@@ -5,13 +6,26 @@ import { ApiUserBaseEntity, UserBaseEntity } from '@/shared/api/contracts';
 export const getStorageProfile = () => {
   const profile = Cookies.get('profile');
 
-  return profile ? (JSON.parse(profile) as UserBaseEntity) : null;
+  try {
+    return profile ? (JSON.parse(profile) as UserBaseEntity) : null;
+  } catch {
+    return null;
+  }
 };
 
 export const setStorageProfile = (apiProfile: ApiUserBaseEntity) => {
+  const previous = getStorageProfile();
+  const sameUser = previous?.sub && previous.sub === apiProfile.sub ? previous : null;
   const profile: UserBaseEntity = {
-    name: apiProfile['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'],
-    email: apiProfile['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'],
+    sub: apiProfile.sub,
+    name:
+      apiProfile['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] ??
+      sameUser?.name ??
+      '',
+    email:
+      apiProfile['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] ??
+      sameUser?.email ??
+      '',
     role: apiProfile['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'],
     exp: apiProfile.exp,
     perm: apiProfile.perm,
@@ -38,14 +52,8 @@ export const setStorageAccessToken = (token: string) => {
 
 export const removeStorageTokens = () => Cookies.remove('accessToken');
 
-// RecloudID specific token storage
-export const getStorageRecloudIDAccessToken = () => Cookies.get('recloudIDAccessToken') || null;
-export const setStorageRecloudIDAccessToken = (token: string) => {
-  Cookies.set('recloudIDAccessToken', token, {
-    path: '/',
-    sameSite: 'lax',
-    expires: 1,
-  });
-};
-
-export const removeStorageRecloudIDAccessToken = () => Cookies.remove('recloudIDAccessToken');
+export function saveSession(token: string) {
+  if (isTokenExpired(token)) throw new Error('Недействительный токен');
+  setStorageProfile(JSON.parse(base64UrlDecode(token.split('.')[1])));
+  setStorageAccessToken(token);
+}
