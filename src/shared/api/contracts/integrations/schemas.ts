@@ -55,3 +55,18 @@ export type DiscordBaseEntity = {
   smallImageKey: string;
   smallImageText: string;
 };
+
+export type LauncherBuildMetrics = {
+  cpuCores: number | null;
+  totalMemoryBytes: number | null;
+  availableMemoryBytes: number | null;
+  freeDiskBytes: number | null;
+  nugetFreeDiskBytes: number | null;
+};
+
+export type LauncherBuildRequirements = {
+  shouldWarn: boolean;
+  metrics: LauncherBuildMetrics & { availableMemoryIsUpperBound?: boolean };
+  thresholds: LauncherBuildMetrics;
+  reasons: (keyof LauncherBuildMetrics)[];
+};

@@ -3,6 +3,7 @@ import {
   BranchBaseEntity,
   DiscordBaseEntity,
   LauncherActualVersionBaseEntity,
+  LauncherBuildRequirements,
   LauncherBuildsBaseEntity,
   NewsEntity,
   NewsIntegrationBaseEntity,
@@ -47,6 +48,10 @@ export type TDeleteNewsProvidersIntegrationsResponse = ResponseBaseEntity & {
 export type TGetLauncherGithubVersionsRequest = {};
 export type TGetLauncherGithubVersionsResponse = ResponseBaseEntity & {
   data: BranchBaseEntity[];
+};
+
+export type TGetLauncherBuildRequirementsResponse = ResponseBaseEntity & {
+  data: LauncherBuildRequirements;
 };
 
 // Получение списка платформ

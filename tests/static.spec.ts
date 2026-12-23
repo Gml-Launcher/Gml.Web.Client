@@ -191,3 +191,143 @@ test('removed routes render the missing page', async ({ page }) => {
   await page.goto('/dashboard/marketplace/callback');
   await expect(page.getByText('Страница не найдена.', { exact: false })).toBeVisible();
 });
+
+test.describe('launcher build requirements', () => {
+  const endpoint = '**/api/v1/launcher/build-requirements';
+  const accepted = 'gml:launcher-build-warning:accepted';
+  const gib = 1024 ** 3;
+  const thresholds = {
+    cpuCores: 2,
+    totalMemoryBytes: null,
+    availableMemoryBytes: 3.5 * gib,
+    freeDiskBytes: 8 * gib,
+    nugetFreeDiskBytes: null,
+  };
+  const low = {
+    shouldWarn: true,
+    metrics: {
+      ...thresholds,
+      totalMemoryBytes: 2 * gib,
+      cpuCores: 1.5,
+      availableMemoryBytes: null,
+    },
+    thresholds,
+    reasons: ['cpuCores'],
+  };
+
+  test.beforeEach(async ({ context, baseURL }) => {
+    await context.addCookies([
+      { name: 'accessToken', value: session().data.accessToken, url: baseURL! },
+    ]);
+  });
+
+  test('shows deficits hidden by rounding and incomplete memory readings', async ({ page }) => {
+    const metrics = {
+      ...thresholds,
+      cpuCores: 1.999,
+      availableMemoryBytes: 3.5 * gib - 1,
+      freeDiskBytes: 8 * gib - 1,
+      nugetFreeDiskBytes: 5 * gib - 1,
+    };
+    const reasons = ['cpuCores', 'availableMemoryBytes', 'freeDiskBytes', 'nugetFreeDiskBytes'];
+    await page.route(endpoint, (route) =>
+      route.fulfill({
+        json: {
+          data: {
+            ...low,
+            metrics,
+            thresholds: { ...thresholds, nugetFreeDiskBytes: 5 * gib },
+            reasons,
+          },
+        },
+      }),
+    );
+    await page.goto('/dashboard/integrations');
+    const open = page.getByRole('button', { name: 'Собрать лаунчер' });
+    await open.click();
+    const warning = page.getByRole('dialog');
+    for (const value of ['< 2 vCPU', '< 3,5 ГиБ', '< 8 ГиБ', '< 5 ГиБ']) {
+      await expect(warning.getByRole('cell', { name: value })).toBeVisible();
+    }
+    await page.keyboard.press('Escape');
+    await expect(warning).toBeHidden();
+    Object.assign(metrics, { availableMemoryBytes: gib, availableMemoryIsUpperBound: true });
+    await open.click();
+    await expect(warning.getByRole('cell', { name: '≤ 1 ГиБ' })).toBeVisible();
+  });
+
+  test('cancel resets the countdown, only manual acceptance persists', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.clock.install();
+    let calls = 0;
+    await page.route(endpoint, (route) => {
+      calls++;
+      expect(route.request().headers().authorization).toMatch(/^Bearer /);
+      return route.fulfill({ json: { data: low } });
+    });
+    await page.goto('/dashboard/integrations');
+    const open = page.getByRole('button', { name: 'Собрать лаунчер' });
+    const warning = page.getByRole('dialog', { name: 'Недостаточно ресурсов для сборки лаунчера' });
+    const next = warning.getByRole('button', { name: /Продолжить/ });
+    const download = page.getByRole('tab', { name: /Скачивание/ });
+    await open.click();
+    await expect(warning).toBeVisible();
+    await expect(download).toHaveCount(0);
+    await expect(warning.getByText('Всего ОЗУ')).toHaveCount(0);
+    const guide = warning.getByRole('link', { name: 'собрать лаунчер вручную' });
+    const guideUrl = 'https://wiki.recloud.tech/docs/launcher/build/from-source/';
+    await page.context().route(guideUrl, (route) => route.fulfill({ body: 'GML Wiki' }));
+    const [guideTab] = await Promise.all([page.waitForEvent('popup'), guide.click()]);
+    await expect(guideTab).toHaveURL(guideUrl);
+    await guideTab.close();
+    await expect(page).toHaveURL(/\/dashboard\/integrations$/);
+    await expect(warning).toBeVisible();
+    await expect(warning.getByText('Доступно ОЗУ')).toHaveCount(0);
+    await expect(warning.getByText(/1,5 vCPU/)).toContainText('Недостаточно');
+    await expect(warning.getByText('Достаточно', { exact: true }).first()).toBeAttached();
+    expect(await warning.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.clock.runFor(4000);
+    await expect(next).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await open.click();
+    await expect(next).toHaveText('Продолжить (8 с)');
+    await warning.getByRole('button', { name: 'Закрыть' }).click();
+    await open.click();
+    await expect(next).toBeDisabled();
+    await page.clock.runFor(8100);
+    await expect(next).toBeEnabled();
+    await expect(download).toHaveCount(0);
+    expect(await page.evaluate((key) => localStorage.getItem(key), accepted)).toBeNull();
+    await next.click();
+    await expect(download).toHaveAttribute('aria-selected', 'true');
+    expect(await page.evaluate((key) => localStorage.getItem(key), accepted)).toBe('true');
+    await page.reload();
+    await open.click();
+    await expect(download).toHaveAttribute('aria-selected', 'true');
+    expect(calls).toBe(3);
+  });
+
+  test('sufficient resources and API failure both allow entry without persistence', async ({
+    page,
+  }) => {
+    let calls = 0;
+    await page.route(endpoint, (route) => {
+      calls++;
+      if (calls === 2) return route.fulfill({ status: 503 });
+      return route.fulfill({
+        json: { data: { shouldWarn: false, metrics: thresholds, thresholds, reasons: [] } },
+      });
+    });
+    await page.goto('/dashboard/integrations');
+    const open = page.getByRole('button', { name: 'Собрать лаунчер' });
+    const download = page.getByRole('tab', { name: /Скачивание/ });
+    await open.click();
+    await expect(download).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('Escape');
+    await open.click();
+    await expect(page.getByText('Не удалось проверить ресурсы сервера.')).toBeVisible();
+    await expect(download).toHaveAttribute('aria-selected', 'true');
+    expect(await page.evaluate((key) => localStorage.getItem(key), accepted)).toBeNull();
+    expect(calls).toBe(2);
+  });
+});

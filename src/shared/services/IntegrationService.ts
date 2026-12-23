@@ -13,6 +13,7 @@ import {
   TGetConnectTexturesResponse,
   TGetLauncherActualVersionResponse,
   TGetLauncherBuildPlatformsResponse,
+  TGetLauncherBuildRequirementsResponse,
   TGetLauncherBuildVersionsResponse,
   TGetLauncherGithubVersionsResponse,
   TGetNewsProvidersIntegrationsRequest,
@@ -114,6 +115,14 @@ class IntegrationService {
     return await $api.get<TGetLauncherGithubVersionsResponse>(
       `${this.BASE_URL_GITHUB}/launcher/versions`,
     );
+  }
+
+  async getLauncherBuildRequirements(signal: AbortSignal) {
+    const { data } = await $api.get<TGetLauncherBuildRequirementsResponse>(
+      `${this.BASE_URL_LAUNCHER}/build-requirements`,
+      { signal, timeout: 5000 },
+    );
+    return data.data;
   }
 
   async getLauncherBuildVersions(): Promise<AxiosResponse<TGetLauncherBuildVersionsResponse>> {
