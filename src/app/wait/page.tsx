@@ -1,7 +1,4 @@
-'use client';
-
 import { useEffect } from 'react';
-import Image from 'next/image';
 
 import logo from '@/assets/logos/logo.svg';
 import { config } from '@/core/configs';
@@ -17,17 +14,26 @@ import { Icons } from '@/shared/ui/icons';
 
 export default function WaitPage() {
   useEffect(() => {
-    // Reload the page every second to re-check backend availability
-    const id = setInterval(() => {
-      // Use location.reload to trigger Next server-side revalidation/route checks
-      window.location.reload();
+    const controller = new AbortController();
+    const id = setInterval(async () => {
+      try {
+        const response = await fetch('/health', { cache: 'no-store', signal: controller.signal });
+        if (response.ok && !response.headers.get('content-type')?.includes('text/html')) {
+          window.location.replace('/');
+        }
+      } catch {
+        // Retry while the backend is starting.
+      }
     }, 2500);
-    return () => clearInterval(id);
+    return () => {
+      clearInterval(id);
+      controller.abort();
+    };
   }, []);
 
   return (
     <div className="min-h-screen p-4 sm:p-10 flex flex-col items-center justify-center gap-6">
-      <Image src={logo} alt="Gml Frontend" className="w-12 sm:w-16" />
+      <img src={logo} alt="Gml Frontend" className="w-12 sm:w-16" />
       <h1 className="text-3xl font-bold tracking-tight">{config.name} Ожидание запуска</h1>
 
       <div id="nestedPageContent" className="grid gap-6 w-full max-w-4xl">

@@ -1,7 +1,5 @@
-'use client';
-
 import React from 'react';
-import Link from 'next/link';
+import { Link } from 'react-router';
 import { BellIcon } from 'lucide-react';
 
 import { useConnectionHub } from '@/widgets/notifications-hub';
@@ -74,7 +72,7 @@ export const Notifications = () => {
               .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
               .slice(0, 10)
               .map(({ message, details, date, type }, index) => (
-                <Link href={DASHBOARD_PAGES.NOTIFICATION} key={`${message}-${index}`}>
+                <Link to={DASHBOARD_PAGES.NOTIFICATION} key={`${message}-${index}`}>
                   <div className="flex flex-col items-start gap-y-1 px-3 transition hover:dark:bg-neutral-900 hover:bg-gray-100 rounded-md py-3">
                     <div className="flex items-center gap-x-3">
                       <span
@@ -105,7 +103,7 @@ export const Notifications = () => {
         </div>
         <Link
           className="flex items-center justify-center w-full min-h-14 underline dark:text-gray-300 text-gray-600"
-          href={DASHBOARD_PAGES.NOTIFICATION}
+          to={DASHBOARD_PAGES.NOTIFICATION}
         >
           Показать все
         </Link>

@@ -21,7 +21,7 @@ const isValidToken = (token: string) => {
   return tokenRegex.test(token);
 };
 
-const base64UrlDecode = (input: string): string => {
+export const base64UrlDecode = (input: string): string => {
   try {
     const padLength = (4 - (input.length % 4)) % 4;
     const base64 = input.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat(padLength);
@@ -50,17 +50,10 @@ const getTokenExpiredTime = (token: string) => {
   }
 };
 
-export const isTokenExpired = (token?: string): boolean => {
-  if (!token) return true;
-
-  if (!isValidToken(token)) throw new Error('Invalid token format');
-
-  const expired_time = getTokenExpiredTime(token);
-  if (!expired_time) throw new Error('Token does not contain expiration time');
-
-  const time_now = Math.floor(Date.now() / 1000);
-
-  return expired_time <= time_now;
+export const isTokenExpired = (token?: string, skewSeconds = 0): boolean => {
+  if (!token || !isValidToken(token)) return true;
+  const exp = getTokenExpiredTime(token);
+  return typeof exp !== 'number' || exp <= Math.floor(Date.now() / 1000) + skewSeconds;
 };
 
 export const formatNumber = (num?: number | null): string => {

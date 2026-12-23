@@ -1,5 +1,3 @@
-'use client';
-
 import { EntityState, EntityStateOption } from '@/shared/enums';
 
 interface ClientStateProps {

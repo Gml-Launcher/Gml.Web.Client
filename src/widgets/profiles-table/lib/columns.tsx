@@ -1,8 +1,5 @@
-'use client';
-
 import React from 'react';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/table-core';
 import { Edit2Icon, Trash2Icon, X } from 'lucide-react';
@@ -37,12 +34,12 @@ interface UseColumnsProps {
 export const columnsHelper = createColumnHelper<ProfileBaseEntity>();
 export const useColumns = (props: UseColumnsProps) => {
   const queryClient = useQueryClient();
-  const router = useRouter();
+  const navigate = useNavigate();
 
   const { onProfileDeleteModalToggle } = props;
 
   const onRedirectEditProfile = (profileName: string) => () => {
-    router.push(`${DASHBOARD_PAGES.PROFILE}/${profileName}`);
+    navigate(`${DASHBOARD_PAGES.PROFILE}/${encodeURIComponent(profileName)}`);
   };
 
   const columns: any = [
@@ -109,7 +106,7 @@ export const useColumns = (props: UseColumnsProps) => {
 
 
             {hasIcon ? (
-              <Image
+              <img
                 className="min-w-12 min-h-12 h-12 w-12"
                 src={`data:image/png;base64,${row.original.iconBase64}`}
                 alt={row.original.name || 'Profile Icon'}

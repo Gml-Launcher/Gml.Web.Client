@@ -1,5 +1,3 @@
-'use client';
-
 import React, { SetStateAction, useMemo, useState } from 'react';
 import { RowSelectionState } from '@tanstack/react-table';
 import { ExclamationTriangleIcon, PlusIcon } from '@radix-ui/react-icons';

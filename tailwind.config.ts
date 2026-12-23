@@ -100,6 +100,7 @@ const config = {
       },
       fontFamily: {
         sans: ['var(--font-sans)', ...fontFamily.sans],
+        ubuntu: ['Ubuntu Mono', ...fontFamily.mono],
       },
     },
   },

@@ -2,108 +2,75 @@
 
 # Gml.Web.Client
 
-A modern web client for the Gml Launcher, built with Next.js. This project provides a user-friendly interface to
-interact with the Gml Launcher's backend services.
+Gml.Web.Client is a React dashboard for the Gml Launcher backend. Vite builds a static
+single-page application. The deployed frontend needs an HTTP server and access to
+the GML services on the same origin. Node.js is only used for development and builds.
 
-## Features
+## Development
 
-- Seamless integration with the Gml Launcher backend
-- Responsive and intuitive UI
-- Real-time interaction with launcher functionalities
-- Easy configuration via environment variables
-
-## Prerequisites
-
-- [Node.js](https://nodejs.org/) (v17 or higher)
-- [npm](https://www.npmjs.com/) or [yarn](https://yarnpkg.com/)
-- Access to the Gml Launcher backend API
-
-## Getting Started
-
-Follow these steps to set up and run the project locally:
-
-### 1. Clone the Repository
+Use Node.js 24 and npm. From the project root, run
 
 ```bash
-git clone https://github.com/Gml-Launcher/Gml.Web.Client.git
-cd Gml.Web.Client
-```
-
-### 2. Install Dependencies
-
-Using npm:
-
-```bash
-npm install
-```
-
-Or using yarn:
-
-```bash
-yarn install
-```
-
-### 3. Configure Environment Variables
-
-The development server proxies API and WebSocket requests to the local backend on port
-5002 and skin requests to port 5086. To use different upstreams, create `.env.development.local`:
-
-```env
-DEV_BACKEND_URL=http://127.0.0.1:5002
-DEV_SKINS_URL=http://127.0.0.1:5086
-```
-
-These variables are server-side only. Browser requests use the frontend origin, including
-`/api/v1` and `/ws`; no separate browser-facing backend URL is needed. Restart the development
-server after changing upstreams.
-
-### 4. Run the Development Server
-
-Start the Next.js development server:
-
-```bash
+npm ci
 npm run dev
 ```
 
-Or with yarn:
+Open http://localhost:3000. To override local upstreams, copy `.env.example` to
+`.env.development.local`, edit `DEV_BACKEND_URL` (default http://127.0.0.1:5002)
+and `DEV_SKINS_URL` (default http://127.0.0.1:5086), then restart Vite.
+These values stay on the development server.
 
-```bash
-yarn dev
-```
+In the complete backend checkout, use **GML Development** in Rider or run
+`./scripts/dev.sh` from the backend root on Linux/macOS.
 
-The application will be available at `http://localhost:3000`.
-
-Development routing follows Angie's `gml-routes.conf`: `/api*`, `/swagger*`, `/ws*`, and
-exact `/health` retain their paths; `/skins` and `/skins/*` strip the `/skins` prefix.
-The root redirects to `/mnt` while setup is needed. Once installed, `/mnt` and its nested
-pages redirect to `/`. An unavailable API or a setup check exceeding three seconds leaves
-the root reachable and redirects `/mnt` to `/`.
-
-For the complete backend repository, open `Gml.Backend.sln` in Rider and run **GML Development**,
-or use `./scripts/dev.sh` from its root on Linux/macOS.
-
-## Building for Production
-
-To create a production-ready build:
+## Static deployment
 
 ```bash
 npm run build
+npm run preview
 ```
 
-Start the production server:
+The build runs TypeScript checks and writes HTML, JavaScript, CSS, fonts and images
+to `dist/`. Preview the result at http://localhost:4173. The `start` script is an
+alias for local preview. Both preview commands expect an existing build.
+
+For production, deploy the contents of `dist/` at the origin root or build
+the included Nginx image with `docker build -t gml-web-frontend .`. Keep the
+existing Angie upstream `gml-web-frontend:8081`. The image serves static files only.
+Use `nginx.conf` as a reference for direct page loads, including
+`/dashboard/profile/<name>?tab=files`. Revalidate HTML on every visit and
+cache fingerprinted assets immutably. Deploy the directory as a unit.
+
+Angie provides the following routing in production. Vite reproduces it during development.
+
+- Forward `/api*`, `/swagger*`, `/ws*` and exact `/health` to Gml.Web.Api.
+  Enable WebSocket upgrades for SignalR.
+- Forward `/skins` and `/skins/*` to the skin service, removing the prefix.
+- Check `/api/v1/settings/checkInstalled` for requests to `/` or the `/mnt` tree.
+  A 2xx response redirects the root to `/mnt` and allows setup pages.
+  Otherwise serve the root and redirect setup pages to it. Vite limits the check
+  to three seconds.
+- Serve all remaining requests from the frontend. Use HTTPS for secure refresh cookies.
+
+Dashboard routes restore the session through `/api/v1/users/refresh` before loading
+the dashboard. Access control remains the responsibility of the backend. Installed
+login extensions can still provide JavaScript at `/api/v1/plugins/script/0`.
+Only install trusted plugins, as they execute in the page and can access `window.GmlContext`.
+
+## Checks
 
 ```bash
-npm run start
+npm run lint
+node tests/dev-proxy.mjs
+npm run build
+npx playwright install chromium
+npm run test:static
 ```
 
-The development proxy and setup check are disabled for production. Run the production
-frontend behind Angie, which supplies API, skins, and setup routing.
-
-## Environment Variables
-
-- `DEV_BACKEND_URL`: development API upstream; defaults to `http://127.0.0.1:5002`.
-- `DEV_SKINS_URL`: development skins upstream; defaults to `http://127.0.0.1:5086`.
-- `NEXT_PUBLIC_BACKEND_URL`: optional setup form placeholder; requests use the frontend origin.
+The static tests use mocked API responses and a local preview. Set `STATIC_URL`
+to run them against a standalone frontend container instead. Use the existing
+Playwright configuration under `src/` for integration tests against a configured
+development backend.
 
 ## Contributing
 

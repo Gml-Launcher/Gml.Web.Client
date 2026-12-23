@@ -1,7 +1,6 @@
 import React from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import Link from 'next/link';
 
 import { ClientUpdateFormSchemaType, ClientUpdateSchema } from '../lib/static';
 
@@ -90,7 +89,7 @@ export function UpdateClientForm({ className, onOpenChange, ...props }: UpdateCl
                       <span key={title}>
                         Актуальная версия для {title}: {data.version}
                         <Button asChild variant="link" className="ml-2">
-                          <Link href={`${getApiBaseUrl()}/api/v1/file/${data.guid}`}>Скачать</Link>
+                          <a href={`${getApiBaseUrl()}/api/v1/file/${data.guid}`}>Скачать</a>
                         </Button>
                       </span>
                     ))

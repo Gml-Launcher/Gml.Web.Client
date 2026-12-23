@@ -38,6 +38,7 @@ export const useConnectionHub = (props: ConnectionHubProps) => {
   useEffect(() => {
     if (isLoading || !accessToken) return;
 
+    let activeConnection: HubConnection | undefined;
     const onConnectedHub = async () => {
       try {
         const connection = new HubConnectionBuilder()
@@ -46,6 +47,7 @@ export const useConnectionHub = (props: ConnectionHubProps) => {
           })
           .withAutomaticReconnect()
           .build();
+        activeConnection = connection;
         setConnectionHub(connection);
 
         await connection.start();
@@ -129,9 +131,9 @@ export const useConnectionHub = (props: ConnectionHubProps) => {
     onConnectedHub().then().catch();
 
     return () => {
-      connectionHub?.stop().then().catch();
+      activeConnection?.stop().then().catch();
     };
-  }, []);
+  }, [accessToken, isLoading, profile?.hasUpdate, profile?.profileName, setProfileCardState]);
 
   const onDownloadDistributive = () => {
     setIsPacked(true);

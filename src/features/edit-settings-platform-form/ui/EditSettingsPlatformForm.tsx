@@ -1,11 +1,8 @@
-'use client';
-
 import {SubmitHandler, useForm} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
 import React from 'react';
 import {DatabaseIcon, ImagesIcon, UsersIcon} from 'lucide-react';
 import {ExclamationTriangleIcon} from '@radix-ui/react-icons';
-import Image from 'next/image';
 
 import {EditSettingsPlatformSchema, EditSettingsPlatformSchemaType} from '../lib/zod';
 import {extractProtocol} from '../lib/utils';
@@ -409,7 +406,7 @@ export const EditSettingsPlatformForm: React.FC<{ showOnlyApiKeys?: boolean }> =
               <div className="flex flex-row items-center justify-between w-full">
                 <div className="flex flex-col gap-y-1 w-1/2">
                   <div className="flex flex-row items-center gap-x-1 mb-2">
-                    <Image src={curseforge} alt="Curseforge" className="w-4 h-4"/>
+                    <img src={curseforge} alt="Curseforge" className="w-4 h-4"/>
                     <h6 className="text-sm font-bold">CurseForge Api Key</h6>
                   </div>
                   <p className="text-sm text-gray-700 dark:text-gray-300">
@@ -452,7 +449,7 @@ export const EditSettingsPlatformForm: React.FC<{ showOnlyApiKeys?: boolean }> =
               <div className="flex flex-row items-center justify-between w-full">
                 <div className="flex flex-col gap-y-1 w-1/2">
                   <div className="flex flex-row items-center gap-x-1 mb-2">
-                    <Image src={vk} alt="VK" className="w-4 h-4"/>
+                    <img src={vk} alt="VK" className="w-4 h-4"/>
                     <h6 className="text-sm font-bold">Вконтакте Api Key</h6>
                   </div>
                   <p className="text-sm text-gray-700 dark:text-gray-300">

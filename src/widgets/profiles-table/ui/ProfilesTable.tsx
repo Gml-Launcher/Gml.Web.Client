@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useState } from 'react';
 import { RowSelectionState } from '@tanstack/react-table';
 

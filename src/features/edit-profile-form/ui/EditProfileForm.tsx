@@ -1,5 +1,5 @@
 import React from 'react';
-import { useRouter } from 'next/navigation';
+import { useNavigate } from 'react-router';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -21,7 +21,7 @@ interface EditProfileFormProps {
 export const EditProfileForm = (props: EditProfileFormProps) => {
   const { profile } = props;
 
-  const { push } = useRouter();
+  const navigate = useNavigate();
 
   const { mutateAsync, isPending } = useEditProfile();
   const form = useForm<EditProfileFormSchemaType>({
@@ -103,7 +103,7 @@ export const EditProfileForm = (props: EditProfileFormProps) => {
     await mutateAsync(formUpdate);
 
     if (form.formState.dirtyFields.name) {
-      return push(`${DASHBOARD_PAGES.PROFILE}/${body.name}`);
+      return navigate(`${DASHBOARD_PAGES.PROFILE}/${encodeURIComponent(body.name)}`);
     }
 
     form.reset(body);

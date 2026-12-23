@@ -1,5 +1,3 @@
-'use client';
-
 import { ComponentPropsWithoutRef, ElementRef, forwardRef } from 'react';
 import * as SwitchPrimitives from '@radix-ui/react-switch';
 

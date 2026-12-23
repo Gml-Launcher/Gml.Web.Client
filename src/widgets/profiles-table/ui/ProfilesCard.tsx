@@ -1,10 +1,7 @@
-'use client';
-
 import React, { useState } from 'react';
-import Image from 'next/image';
 import { RowSelectionState } from '@tanstack/react-table';
 import { Edit2Icon } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useNavigate } from 'react-router';
 
 import { useColumns } from '../lib/columns';
 
@@ -39,7 +36,7 @@ import { DASHBOARD_PAGES } from '@/shared/routes';
 export function ProfilesCard() {
   const { data: profiles, isLoading } = useProfiles();
   const { data: currentProfile } = useCurrentProfile();
-  const router = useRouter();
+  const navigate = useNavigate();
   const deleteMutation = useDeleteProfile();
   const deleteAllMutation = useDeleteProfiles();
 
@@ -68,7 +65,7 @@ export function ProfilesCard() {
     };
 
   const onRedirectEditProfile = (profileName: string) => () => {
-    router.push(`${DASHBOARD_PAGES.PROFILE}/${profileName}`);
+    navigate(`${DASHBOARD_PAGES.PROFILE}/${encodeURIComponent(profileName)}`);
   };
 
   const onProfilesDelete =
@@ -90,7 +87,7 @@ export function ProfilesCard() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-4">
                     {profile.iconBase64 ? (
-                      <Image
+                      <img
                         className="min-w-12 min-h-12 h-12 w-12"
                         src={`data:image/png;base64,${profile.iconBase64}`}
                         alt={profile.name || 'Profile Icon'}

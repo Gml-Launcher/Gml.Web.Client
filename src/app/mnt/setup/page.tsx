@@ -1,8 +1,6 @@
-'use client';
-
+import { saveSession } from '@/shared/services/AuthTokenService';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import Image from 'next/image';
+import { useNavigate } from 'react-router';
 
 import { config } from '@/core/configs';
 import {
@@ -19,7 +17,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import logo from '@/assets/logos/logo.svg';
 
 export default function MntSetupPage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [backendUrl, setBackendUrl] = useState(
     typeof window !== 'undefined' ? `${window.location.origin}/api/v1` : '',
   );
@@ -95,18 +93,12 @@ export default function MntSetupPage() {
         const json = await res.json();
         const accessToken: string | undefined = json?.data?.accessToken;
         if (accessToken) {
-          // Dynamically import to avoid SSR issues
-          const { setStorageAccessToken, setStorageProfile } = await import('@/shared/services');
-          setStorageAccessToken(accessToken);
-          const payloadRaw = accessToken.split('.')[1];
-          const payload = atob(payloadRaw);
-          const profile = JSON.parse(payload);
-          setStorageProfile(profile);
+          saveSession(accessToken);
         }
       } catch {
         // ignore if response body is empty or malformed; navigation will still proceed
       }
-      router.push('/dashboard');
+      navigate('/dashboard');
     } catch (e: any) {
       const message: string = e?.message || '';
       if (message.toLowerCase().includes('failed to fetch')) {
@@ -136,7 +128,7 @@ export default function MntSetupPage() {
 
   return (
     <div className="min-h-screen p-4 sm:p-10 flex flex-col items-center justify-center gap-6">
-      <Image src={logo} alt="Gml Frontend" className="w-12 sm:w-16" />
+      <img src={logo} alt="Gml Frontend" className="w-12 sm:w-16" />
       <h1 className="text-3xl font-bold tracking-tight">{config.name} Установка</h1>
 
       <div className="grid gap-6 w-full max-w-2xl">
@@ -162,7 +154,7 @@ export default function MntSetupPage() {
                 <input
                   id="backendAddress"
                   className={`w-full rounded-md border bg-background pr-8 pl-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${mismatch ? 'border-[#E3DEAA]' : ''}`}
-                  placeholder={process.env.NEXT_PUBLIC_BACKEND_URL || 'https://api.example.com'}
+                  placeholder={'https://api.example.com'}
                   value={backendUrl}
                   onChange={(e) => {
                     setBackendUrl(e.target.value);
@@ -272,7 +264,7 @@ export default function MntSetupPage() {
               </Alert>
             )}
             <div className="action-block flex gap-2 self-end">
-              <Button variant="secondary" onClick={() => router.back()}>
+              <Button variant="secondary" onClick={() => navigate(-1)}>
                 Назад
               </Button>
               <Button disabled={!backendUrl || submitting} onClick={onSave}>

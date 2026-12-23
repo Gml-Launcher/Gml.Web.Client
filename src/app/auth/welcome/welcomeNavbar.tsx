@@ -1,5 +1,3 @@
-import Image from 'next/image';
-import Link from 'next/link';
 import { BookIcon } from 'lucide-react';
 
 import logo from '@/assets/logos/logo.svg';
@@ -19,14 +17,14 @@ export default function WelcomeNavbar() {
     <>
       <NavigationMenu className="items-start h-6 max-h-6 sm:h-8 sm:max-h-8 md:h-10 md:max-h-10 lg:h-12 lg:max-h-12">
         <NavigationMenuList className="gap-5 sm:gap-6 lg:gap-8 flex-wrap">
-          <Link
+          <a
             href="/"
             className="flex items-center gap-x-2 text-xl sm:text-2xl font-bold whitespace-nowrap"
           >
-            <Image src={logo} alt="Gml Frontend" className="w-8 sm:w-10" />
+            <img src={logo} alt="Gml Frontend" className="w-8 sm:w-10" />
             {config.name}
             <sup className="text-xs text-gray-400">{config.version}</sup>
-          </Link>
+          </a>
           <NavigationMenuItem>
             <NavigationMenuTrigger>Начало работы</NavigationMenuTrigger>
             <NavigationMenuContent>
@@ -39,7 +37,7 @@ export default function WelcomeNavbar() {
                       href="https://recloud.tech"
                     >
                       <div className="flex items-center gap-3 mb-2 mt-4 text-base sm:text-lg font-medium">
-                        <Image src={recloudLogo} width={24} height={24} alt="Logo recloud" />
+                        <img src={recloudLogo} width={24} height={24} alt="Logo recloud" />
                         Recloud
                       </div>
                       <p className="text-sm leading-tight text-muted-foreground">
@@ -70,20 +68,12 @@ export default function WelcomeNavbar() {
             </NavigationMenuContent>
           </NavigationMenuItem>
           <NavigationMenuItem>
-            <Link href="https://github.com/Gml-Launcher" target="_blank" legacyBehavior passHref>
-              <NavigationMenuLink target={'_blank'}>Github</NavigationMenuLink>
-            </Link>
+            <NavigationMenuLink href="https://github.com/Gml-Launcher" target="_blank">Github</NavigationMenuLink>
           </NavigationMenuItem>
           <NavigationMenuItem>
-            <Link href="https://discord.gg/b5xgqfWgNt" target="_blank" legacyBehavior passHref>
-              <NavigationMenuLink target={'_blank'}>Discord</NavigationMenuLink>
-            </Link>
+            <NavigationMenuLink href="https://discord.gg/b5xgqfWgNt" target="_blank">Discord</NavigationMenuLink>
           </NavigationMenuItem>
-          <NavigationMenuItem className="text-xlfont-bold leading-none tracking-tight bg-gradient-to-r from-purple-500 to-pink-500 inline-block text-transparent bg-clip-text">
-            <Link href="https://market.recloud.tech" target="_blank" legacyBehavior passHref>
-              <NavigationMenuLink target={'_blank'}> Перейти на Pro</NavigationMenuLink>
-            </Link>
-          </NavigationMenuItem>
+
         </NavigationMenuList>
       </NavigationMenu>
     </>

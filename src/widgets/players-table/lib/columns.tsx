@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useMemo, useState } from 'react';
 import { createColumnHelper } from '@tanstack/table-core';
 import { format } from 'date-fns';

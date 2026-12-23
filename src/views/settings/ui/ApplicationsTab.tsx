@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useState, useEffect, useMemo } from 'react';
 import { MoreVertical, Plus, Trash, Copy, CheckCircle } from 'lucide-react';
 

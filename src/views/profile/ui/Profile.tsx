@@ -1,9 +1,7 @@
-'use client';
-
 import React, { useEffect, useState } from 'react';
 import { RowSelectionState } from '@tanstack/react-table';
 import { Laptop2 } from 'lucide-react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'react-router';
 
 import classes from './styles.module.css';
 
@@ -45,32 +43,31 @@ import { useGamePlayerStore } from '@/widgets/game-players/lib/store';
 import { GameMods } from '@/widgets/game-mods';
 
 export const ProfilePage = ({ params }: { params: { name: string } }) => {
-  const account = getStorageProfile();
+  const username = getStorageProfile()?.name;
   const accessToken = getStorageAccessToken();
   const { data, mutate, isPending } = useProfile();
   const { setPlayers } = useGamePlayerStore();
   const profile = data?.data.data;
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const { mutate: mutateDeleteFilesWhitelist } = useDeleteFilesWhitelist();
   const { mutate: mutateDeleteFoldersWhitelist } = useDeleteFolderWhitelist();
 
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
-  const [activeTab, setActiveTab] = useState<string>(searchParams.get('tab') || 'main');
+  const activeTab = searchParams.get('tab') || 'main';
 
   useEffect(() => {
-    if (account && accessToken) {
+    if (username !== undefined && accessToken) {
       mutate({
-        UserName: account.name,
-        ProfileName: decodeURIComponent(params.name),
+        UserName: username,
+        ProfileName: params.name,
         UserAccessToken: accessToken,
         UserUuid: 'uuid',
         OsArchitecture: OsArchitectureEnum.X64,
         OsType: OsTypeEnum.WINDOWS.toString(),
       });
     }
-  }, []);
+  }, [accessToken, username, mutate, params.name]);
 
   useEffect(() => {
     if (profile !== undefined) {
@@ -82,10 +79,9 @@ export const ProfilePage = ({ params }: { params: { name: string } }) => {
 
   useEffect(() => {
     if (isVanilla && activeTab === 'mods') {
-      setActiveTab('main');
-      router.push(`/dashboard/profile/${params.name}?tab=main`, { scroll: false });
+      setSearchParams({ tab: 'main' }, { replace: true });
     }
-  }, [isVanilla, activeTab, router, params.name]);
+  }, [isVanilla, activeTab, setSearchParams]);
 
   if (isPending || !profile) return <ProfileLoading />;
 
@@ -127,8 +123,10 @@ export const ProfilePage = ({ params }: { params: { name: string } }) => {
       <Tabs
         value={activeTab}
         onValueChange={(value) => {
-          setActiveTab(value);
-          router.push(`/dashboard/profile/${params.name}?tab=${value}`, { scroll: false });
+          // Radix may fire both pointer and focus events before React Router renders.
+          if (new URLSearchParams(window.location.search).get('tab') !== value) {
+            setSearchParams({ tab: value });
+          }
         }}
         aria-orientation="vertical"
         orientation="vertical"

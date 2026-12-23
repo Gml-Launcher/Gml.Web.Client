@@ -1,6 +1,3 @@
-'use client';
-
-import { useRouter } from 'next/navigation';
 import { CircleUser } from 'lucide-react';
 
 import { Button } from '@/shared/ui/button';
@@ -11,31 +8,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
-import {
-  getStorageProfile,
-  removeStorageProfile,
-  removeStorageRecloudIDAccessToken,
-  removeStorageTokens,
-} from '@/shared/services';
-import { AUTH_PAGES } from '@/shared/routes';
-import { authService } from '@/shared/services';
+import { getStorageProfile, authService } from '@/shared/services';
 
 export const AccountNavigation = () => {
-  const router = useRouter();
   const profile = getStorageProfile();
 
-  const destroySession = async () => {
-    try {
-      // Отправляем запрос на бэкенд для отзыва refresh-токена (в куках)
-      await authService.logout();
-    } finally {
-      // Всегда чистим локальный профиль и уводим на страницу входа
-      removeStorageProfile();
-      // Токены и интеграции чистятся внутри authService.logout() в finally,
-      // но повторная очистка безопасна, оставим только профиль здесь для ясности
-      router.push(AUTH_PAGES.SIGN_IN);
-    }
-  };
+  const destroySession = () => authService.logout();
 
   return (
     <DropdownMenu>

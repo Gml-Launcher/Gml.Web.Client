@@ -1,5 +1,3 @@
-"use client";
-
 import React, { ReactNode, useMemo } from "react";
 import { CheckCircle2, XCircle, AlertTriangle, Info } from "lucide-react";
 
@@ -81,7 +79,7 @@ const messageIcon = (type: "default" | "success" | "warning" | "error") => {
 };
 
 export const AuditSystemTab: React.FC<AuditSystemTabProps> = ({ progress, checks }) => {
-  const items = checks ?? [];
+  const items = useMemo(() => checks ?? [], [checks]);
   const { percent: hubPercent, start, hasStarted, isRunning, results } = useAuditHub();
 
   const liveItems: AuditCheck[] = useMemo(() => {
@@ -155,7 +153,7 @@ export const AuditSystemTab: React.FC<AuditSystemTabProps> = ({ progress, checks
   }, [items, progress]);
 
   const overallProgress = hasStarted ? hubPercent : derivedProgress;
-  const itemsToShow = hasStarted ? (liveItems.length ? liveItems : []) : items;
+  const itemsToShow = hasStarted ? liveItems : items;
   const itemsSortedToShow = useMemo(() => {
     const src = itemsToShow;
     if (!src?.length) return [] as AuditCheck[];

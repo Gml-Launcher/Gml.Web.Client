@@ -7,7 +7,7 @@ import {
   UseQueryResult,
 } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { useRouter } from 'next/navigation';
+import { useNavigate } from 'react-router';
 
 import { useProfileCardStore } from '@/entities/ProfileCard/lib/store';
 import {
@@ -58,7 +58,7 @@ export const useProfiles = () => {
 export const useProfile = () => {
   const { setState } = useProfileCardStore();
 
-  const route = useRouter();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -75,7 +75,7 @@ export const useProfile = () => {
 
       if (isAxiosErrorBase(error)) {
         if (error.response && error.response.status === 404) {
-          route.push('/dashboard/profiles');
+          navigate('/dashboard/profiles');
         }
       }
     },

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 
@@ -21,14 +21,15 @@ export const useConnectionHub = () => {
       setCount(data.amount);
       setNotifications(data.notifications);
     }
-  }, [data]);
+  }, [data, setCount, setNotifications]);
 
   const accessToken = getStorageAccessToken();
 
-  const [connectionHub, setConnectionHub] = useState<HubConnection | null>(null);
+
 
   useEffect(() => {
     if (!accessToken) return;
+    let connectionHub: HubConnection | undefined;
     const onConnectedHub = async () => {
       try {
         const connection = new HubConnectionBuilder()
@@ -37,7 +38,7 @@ export const useConnectionHub = () => {
           })
           .withAutomaticReconnect()
           .build();
-        setConnectionHub(connection);
+        connectionHub = connection;
 
         await connection.start();
 
@@ -65,5 +66,5 @@ export const useConnectionHub = () => {
     return () => {
       connectionHub?.stop().then().catch();
     };
-  }, []);
+  }, [accessToken, addCount, addNotification]);
 };
